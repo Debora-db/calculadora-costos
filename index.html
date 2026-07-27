@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Costos Avanzada - 10.16 & Primis</title>
+    <style>
+        :root {
+            --primary: #1d3557;
+            --accent: #457b9d;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #212529;
+            --border: #e9ecef;
+            --success: #2b9348;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #1d3557, #457b9d);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: #e2e8f0;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #4a5568;
+            font-size: 1rem;
+        }
+
+        .tab-btn.active {
+            background: #1d3557;
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            font-size: 1.15rem;
+            color: #1d3557;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #f1f3f5;
+            padding-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #495057;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #457b9d;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #1d3557;
+            user-select: none;
+        }
+
+        .checkbox-container input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #1d3557;
+        }
+
+        .section-disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .results {
+            background: #f1faee;
+            border: 1px solid #a8dadc;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .results h3 {
+            color: #1d3557;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .res-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #cbd5e1;
+            font-size: 0.95rem;
+        }
+
+        .res-item:last-child {
+            border-bottom: none;
+        }
+
+        .res-item.highlight {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #1d3557;
+            border-top: 2px solid #457b9d;
+            margin-top: 10px;
+            padding-top: 10px;
+        }
+
+        .res-item.profit {
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #e0e1dd;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .info-box {
+            background: #eef2f5;
+            border-left: 4px solid #457b9d;
+            padding: 8px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: #334155;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Costeador Modular - 10.16 & Primis</h1>
+        <p>Calculadora con Envío por Bulto, Opciones Activables y Estampado Modular</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('dtf-textil')">DTF Textil (Ropa / Básicos)</button>
+        <button class="tab-btn" onclick="openTab('dtf-uv')">DTF UV (Stickers / Planchas)</button>
+    </div>
+
+    <!-- TAB 1: DTF TEXTIL -->
+    <div id="dtf-textil" class="tab-content active">
+        <div class="grid">
+            <div>
+                <!-- PRENDA BASE -->
+                <div class="card">
+                    <h2>
+                        <span>Prenda Base / Producto</span>
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="chk_prenda" checked onchange="toggleSec('sec_prenda', this.checked); calcTextil();"> Incluir
+                        </label>
+                    </h2>
+                    <div id="sec_prenda">
+                        <div class="form-group">
+                            <label>Costo de Prenda Base ($)</label>
+                            <input type="number" id="dtf_costo_prenda" value="8500" oninput="calcTextil()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ENVÍO DESDE BS.AS POR BULTO -->
+                <div class="card">
+                    <h2>
+                        <span>Envío por Bulto (Bs. As.)</span>
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="chk_envio" checked onchange="toggleSec('sec_envio', this.checked); calcTextil();"> Incluir
+                        </label>
+                    </h2>
+                    <div id="sec_envio">
+                        <div class="info-box">Divide el costo del envío del flete entre las prendas que vienen en el paquete.</div>
+                        <div class="form-group">
+                            <label>Costo Total del Bulto / Flete ($)</label>
+                            <input type="number" id="envio_costo_bulto" value="13000" oninput="calcTextil()">
+                        </div>
+                        <div class="form-group">
+                            <label>Cantidad de prendas/unidades en ese Bulto</label>
+                            <input type="number" id="envio_cant_prendas" value="8" oninput="calcTextil()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ESTAMPA DTF TEXTIL -->
+                <div class="card">
+                    <h2>
+                        <span>Estampa DTF Textil</span>
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="chk_estampa" checked onchange="toggleSec('sec_estampa', this.checked); calcTextil();"> Lleva Estampa
+                        </label>
+                    </h2>
+                    <div id="sec_estampa">
+                        <div class="info-box">Ancho fijo rollo: <b>58 cm</b></div>
+                        <div class="form-group">
+                            <label>Costo Metro Lineal DTF ($)</label>
+                            <input type="number" id="dtf_costo_metro" value="7500" oninput="calcTextil()">
+                        </div>
+                        <div class="form-group">
+                            <label>Ancho del Diseño (cm)</label>
+                            <input type="number" id="dtf_img_ancho" value="28" oninput="calcTextil()">
+                        </div>
+                        <div class="form-group">
+                            <label>Largo del Diseño (cm)</label>
+                            <input type="number" id="dtf_img_largo" value="35" oninput="calcTextil()">
+                        </div>
+                        <div class="form-group">
+                            <label>Espacio / Margen entre estampas (cm)</label>
+                            <input type="number" id="dtf_gap" value="1" step="0.5" oninput="calcTextil()">
+                        </div>
+                        <div class="form-group">
+                            <label>Mano de Obra / Planchado ($)</label>
+                            <input type="number" id="dtf_costo_mano_obra" value="500" oninput="calcTextil()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EXTRAS Y MARGEN -->
+                <div class="card">
+                    <h2>Empaque & Margen de Ganancia</h2>
+                    <div class="form-group">
+                        <label>Packaging / Bolsas / Etiquetas ($)</label>
+                        <input type="number" id="dtf_costo_pack" value="400" oninput="calcTextil()">
+                    </div>
+                    <div class="form-group">
+                        <label>Margen de Ganancia Deseado (%)</label>
+                        <input type="number" id="dtf_margen" value="80" oninput="calcTextil()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- RESULTADOS -->
+            <div>
+                <div class="results" style="position: sticky; top: 20px;">
+                    <h3>Resumen de Costos - Producto / Prenda</h3>
+                    
+                    <div class="res-item">
+                        <span>Prenda Base:</span>
+                        <span id="res_costo_prenda_val">$0</span>
+                    </div>
+                    <div class="res-item">
+                        <span>Costo Envío Prorrateado (x unidad):</span>
+                        <span id="res_costo_envio_val">$0</span>
+                    </div>
+                    <div class="res-item">
+                        <span>Rendimiento DTF (58 cm):</span>
+                        <span id="dtf_res_rend_metro" class="badge">0 u./m</span>
+                    </div>
+                    <div class="res-item">
+                        <span>Costo Estampa + Bajada:</span>
+                        <span id="res_costo_estampa_val">$0</span>
+                    </div>
+                    <div class="res-item">
+                        <span>Packaging y Varios:</span>
+                        <span id="res_costo_pack_val">$0</span>
+                    </div>
+
+                    <div class="res-item highlight">
+                        <span>COSTO TOTAL DE PRODUCCIÓN:</span>
+                        <span id="dtf_res_costo_total">$0</span>
+                    </div>
+                    <div class="res-item highlight" style="color: #2b9348;">
+                        <span>PRECIO DE VENTA SUGERIDO:</span>
+                        <span id="dtf_res_precio_venta">$0</span>
+                    </div>
+                    <div class="res-item profit">
+                        <span>Ganancia Neta por Unidad:</span>
+                        <span id="dtf_res_ganancia">$0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: DTF UV -->
+    <div id="dtf-uv" class="tab-content">
+        <div class="grid">
+            <div class="card">
+                <h2>1. Parámetros DTF UV (Ancho 30 cm)</h2>
+                <div class="info-box">Ancho estándar del rollo: <b>30 cm</b>. Se define por largo de plancha.</div>
+                <div class="form-group">
+                    <label>Costo por Metro Lineal DTF UV (30cm x 100cm) ($)</label>
+                    <input type="number" id="uv_costo_metro" value="8500" oninput="calcUV()">
+                </div>
+                <div class="form-group">
+                    <label>Costo Envío Bulto Material ($) (Opcional)</label>
+                    <input type="number" id="uv_costo_envio_bulto" value="0" oninput="calcUV()">
+                </div>
+
+                <h2 style="margin-top:20px;">2. Tamaños del Sticker</h2>
+                <div class="form-group">
+                    <label>Ancho Sticker (cm)</label>
+                    <input type="number" id="uv_stk_ancho" value="5" oninput="calcUV()">
+                </div>
+                <div class="form-group">
+                    <label>Largo Sticker (cm)</label>
+                    <input type="number" id="uv_stk_largo" value="5" oninput="calcUV()">
+                </div>
+                <div class="form-group">
+                    <label>Espaciado entre Stickers (cm)</label>
+                    <input type="number" id="uv_gap" value="0.5" step="0.1" oninput="calcUV()">
+                </div>
+
+                <h2 style="margin-top:20px;">3. Plancha / Venta</h2>
+                <div class="form-group">
+                    <label>Largo de Plancha deseada (cm)</label>
+                    <input type="number" id="uv_plancha_largo" value="100" oninput="calcUV()">
+                </div>
+                <div class="form-group">
+                    <label>Margen Ganancia Venta Individual (%)</label>
+                    <input type="number" id="uv_margen_ind" value="150" oninput="calcUV()">
+                </div>
+                <div class="form-group">
+                    <label>Margen Ganancia Venta Plancha Completa (%)</label>
+                    <input type="number" id="uv_margen_plancha" value="100" oninput="calcUV()">
+                </div>
+            </div>
+
+            <div class="results" style="position: sticky; top: 20px;">
+                <h3>Resumen DTF UV (Stickers / Plancha)</h3>
+                <div class="res-item">
+                    <span>Stickers por Fila (en 30 cm):</span>
+                    <span id="uv_res_fit_ancho" class="badge">0 por fila</span>
+                </div>
+                <div class="res-item">
+                    <span>Filas en Largo Elegido:</span>
+                    <span id="uv_res_filas">0 filas</span>
+                </div>
+                <div class="res-item">
+                    <span>Total Stickers en Plancha:</span>
+                    <span id="uv_res_cant_total" style="font-weight:bold;">0 u.</span>
+                </div>
+                <div class="res-item highlight">
+                    <span>Costo Plancha Completa:</span>
+                    <span id="uv_res_costo_plancha">$0</span>
+                </div>
+                <div class="res-item">
+                    <span>Costo Unitario por Sticker:</span>
+                    <span id="uv_res_costo_sticker">$0</span>
+                </div>
+                
+                <h4 style="margin-top:20px; color:#1d3557; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Sugerencias de Venta:</h4>
+                <div class="res-item profit">
+                    <span>Precio Venta Sticker Individual:</span>
+                    <span id="uv_res_pv_sticker">$0</span>
+                </div>
+                <div class="res-item profit">
+                    <span>Precio Venta PLANCHA COMPLETA:</span>
+                    <span id="uv_res_pv_plancha">$0</span>
+                </div>
+                <div class="res-item">
+                    <span>Ganancia Neta Plancha:</span>
+                    <span id="uv_res_ganancia_plancha">$0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    function toggleSec(secId, active) {
+        const elem = document.getElementById(secId);
+        if(active) {
+            elem.classList.remove('section-disabled');
+        } else {
+            elem.classList.add('section-disabled');
+        }
+    }
+
+    function calcTextil() {
+        const chkPrenda = document.getElementById('chk_prenda').checked;
+        const chkEnvio = document.getElementById('chk_envio').checked;
+        const chkEstampa = document.getElementById('chk_estampa').checked;
+
+        // 1. Prenda
+        let costoPrenda = 0;
+        if (chkPrenda) {
+            costoPrenda = parseFloat(document.getElementById('dtf_costo_prenda').value) || 0;
+        }
+
+        // 2. Envío
+        let costoEnvioUnitario = 0;
+        if (chkEnvio) {
+            const costoBulto = parseFloat(document.getElementById('envio_costo_bulto').value) || 0;
+            const cantPrendas = parseFloat(document.getElementById('envio_cant_prendas').value) || 1;
+            costoEnvioUnitario = cantPrendas > 0 ? (costoBulto / cantPrendas) : 0;
+        }
+
+        // 3. Estampa
+        let costoEstampaTotal = 0;
+        let rendMetro = 0;
+        if (chkEstampa) {
+            const costoMetro = parseFloat(document.getElementById('dtf_costo_metro').value) || 0;
+            const imgAncho = parseFloat(document.getElementById('dtf_img_ancho').value) || 1;
+            const imgLargo = parseFloat(document.getElementById('dtf_img_largo').value) || 1;
+            const gap = parseFloat(document.getElementById('dtf_gap').value) || 0;
+            const manoObra = parseFloat(document.getElementById('dtf_costo_mano_obra').value) || 0;
+
+            const anchoUtil = 58;
+            const porFila = Math.max(1, Math.floor((anchoUtil + gap) / (imgAncho + gap)));
+            const filasPorMetro = Math.floor((100 + gap) / (imgLargo + gap));
+            rendMetro = Math.max(1, porFila * filasPorMetro);
+
+            const costoEstampaUnit = costoMetro / rendMetro;
+            costoEstampaTotal = costoEstampaUnit + manoObra;
+        }
+
+        // 4. Extras & Margen
+        const costoPack = parseFloat(document.getElementById('dtf_costo_pack').value) || 0;
+        const margen = (parseFloat(document.getElementById('dtf_margen').value) || 0) / 100;
+
+        // Totales
+        const costoTotal = costoPrenda + costoEnvioUnitario + costoEstampaTotal + costoPack;
+        const precioVenta = costoTotal * (1 + margen);
+        const ganancia = precioVenta - costoTotal;
+
+        // Render en DOM
+        document.getElementById('res_costo_prenda_val').innerText = `$${costoPrenda.toFixed(2)}`;
+        document.getElementById('res_costo_envio_val').innerText = `$${costoEnvioUnitario.toFixed(2)}`;
+        document.getElementById('dtf_res_rend_metro').innerText = chkEstampa ? `${rendMetro} u./m` : 'N/A';
+        document.getElementById('res_costo_estampa_val').innerText = `$${costoEstampaTotal.toFixed(2)}`;
+        document.getElementById('res_costo_pack_val').innerText = `$${costoPack.toFixed(2)}`;
+
+        document.getElementById('dtf_res_costo_total').innerText = `$${costoTotal.toFixed(2)}`;
+        document.getElementById('dtf_res_precio_venta').innerText = `$${precioVenta.toFixed(2)}`;
+        document.getElementById('dtf_res_ganancia').innerText = `$${ganancia.toFixed(2)}`;
+    }
+
+    function calcUV() {
+        const costoMetroUV = parseFloat(document.getElementById('uv_costo_metro').value) || 0;
+        const envioBulto = parseFloat(document.getElementById('uv_costo_envio_bulto').value) || 0;
+        const stkW = parseFloat(document.getElementById('uv_stk_ancho').value) || 1;
+        const stkH = parseFloat(document.getElementById('uv_stk_largo').value) || 1;
+        const gap = parseFloat(document.getElementById('uv_gap').value) || 0;
+
+        const planchaLargo = parseFloat(document.getElementById('uv_plancha_largo').value) || 10;
+        const margenInd = (parseFloat(document.getElementById('uv_margen_ind').value) || 0) / 100;
+        const margenPlancha = (parseFloat(document.getElementById('uv_margen_plancha').value) || 0) / 100;
+
+        const anchoUV = 30;
+        const fitAncho = Math.max(1, Math.floor((anchoUV + gap) / (stkW + gap)));
+        const filas = Math.floor((planchaLargo + gap) / (stkH + gap));
+        const totalStickers = Math.max(1, fitAncho * filas);
+
+        const costoBaseMetroUV = costoMetroUV;
+        const costoMaterialPlancha = (costoBaseMetroUV * (planchaLargo / 100)) + (envioBulto * (planchaLargo / 100));
+
+        const costoStickerUnitario = costoMaterialPlancha / totalStickers;
+
+        const precioVentaSticker = costoStickerUnitario * (1 + margenInd);
+        const precioVentaPlancha = costoMaterialPlancha * (1 + margenPlancha);
+        const gananciaPlancha = precioVentaPlancha - costoMaterialPlancha;
+
+        document.getElementById('uv_res_fit_ancho').innerText = `${fitAncho} por fila`;
+        document.getElementById('uv_res_filas').innerText = `${filas} filas`;
+        document.getElementById('uv_res_costo_plancha').innerText = `$${costoMaterialPlancha.toFixed(2)}`;
+        document.getElementById('uv_res_cant_total').innerText = `${totalStickers} u.`;
+        document.getElementById('uv_res_costo_sticker').innerText = `$${costoStickerUnitario.toFixed(2)}`;
+        document.getElementById('uv_res_pv_sticker').innerText = `$${precioVentaSticker.toFixed(2)}`;
+        document.getElementById('uv_res_pv_plancha').innerText = `$${precioVentaPlancha.toFixed(2)}`;
+        document.getElementById('uv_res_ganancia_plancha').innerText = `$${gananciaPlancha.toFixed(2)}`;
+    }
+
+    // Inicializar cálculos
+    calcTextil();
+    calcUV();
+</script>
+
+</body>
+</html>
