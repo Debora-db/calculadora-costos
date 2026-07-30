@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Calculadora de Costos & Cotizador</title>
+  <title>Calculadora de Costos & Generador de Presupuestos</title>
   <style>
     :root {
       --primary: #4f46e5;
@@ -14,281 +14,55 @@
       --text-muted: #64748b;
       --border-color: #e2e8f0;
       --accent-green: #10b981;
-      --accent-blue: #0284c7;
       --radius: 12px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg-color); color: var(--text-main); padding: 20px 10px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 900px; }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 1.8rem; margin-bottom: 6px; }
+    header p { color: var(--text-muted); font-size: 0.95rem; }
 
-    body {
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      padding: 20px 10px;
-      display: flex;
-      justify-content: center;
-    }
+    .tabs-nav { display: flex; gap: 8px; background: #e2e8f0; padding: 6px; border-radius: var(--radius); margin-bottom: 20px; }
+    .tab-btn { flex: 1; padding: 12px; border: none; background: transparent; font-weight: 600; color: var(--text-muted); border-radius: 8px; cursor: pointer; }
+    .tab-btn.active { background: var(--card-bg); color: var(--primary); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
 
-    .container {
-      width: 100%;
-      max-width: 900px;
-    }
+    .card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+    .card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
 
-    header {
-      text-align: center;
-      margin-bottom: 24px;
-    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 0.85rem; font-weight: 600; }
+    .form-group input, .form-group select, .form-group textarea { padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.95rem; outline: none; }
 
-    header h1 {
-      font-size: 1.8rem;
-      color: var(--text-main);
-      margin-bottom: 6px;
-    }
+    .stamp-item { display: flex; gap: 10px; background: #f1f5f9; padding: 10px; border-radius: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .stamp-item input { padding: 8px; border: 1px solid var(--border-color); border-radius: 6px; }
 
-    header p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
+    .btn-add { background: #3b82f6; color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .btn-delete { background: #ef4444; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; }
 
-    /* Pestañas */
-    .tabs-nav {
-      display: flex;
-      gap: 8px;
-      background: #e2e8f0;
-      padding: 6px;
-      border-radius: var(--radius);
-      margin-bottom: 20px;
-    }
+    .tier-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
+    .tier-table th, .tier-table td { border: 1px solid var(--border-color); padding: 8px; text-align: center; }
+    .tier-table tr.active-tier { background: #dcfce7; font-weight: bold; }
 
-    .tab-btn {
-      flex: 1;
-      padding: 12px 16px;
-      border: none;
-      background: transparent;
-      font-weight: 600;
-      font-size: 0.95rem;
-      color: var(--text-muted);
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
+    .results-card { background: #1e293b; color: white; }
+    .results-card .card-title { color: white; }
+    .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+    .result-box { background: rgba(255, 255, 255, 0.07); padding: 14px; border-radius: 8px; }
+    .result-box .label { font-size: 0.8rem; color: #94a3b8; }
+    .result-box .value { font-size: 1.2rem; font-weight: 700; color: #38bdf8; }
+    .result-box .value.highlight { color: #4ade80; }
 
-    .tab-btn.active {
-      background: var(--card-bg);
-      color: var(--primary);
-      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-    }
+    .btn-action { width: 100%; background: var(--accent-green); color: white; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 10px; }
+    .btn-secondary { background: #0284c7; }
 
-    .tab-content {
-      display: none;
-    }
-
-    .tab-content.active {
-      display: block;
-    }
-
-    /* Cards */
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius);
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-    }
-
-    .card-title {
-      font-size: 1.1rem;
-      font-weight: 600;
-      margin-bottom: 16px;
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    /* Forms */
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-group label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .form-group input, .form-group select {
-      padding: 10px 12px;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .form-group input:focus, .form-group select:focus {
-      border-color: var(--primary);
-    }
-
-    /* Estampas Dinámicas */
-    .stamp-item {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      background: #f1f5f9;
-      padding: 10px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-    }
-
-    .stamp-item input, .stamp-item select {
-      padding: 8px 10px;
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      font-size: 0.9rem;
-    }
-
-    .stamp-item .stamp-loc {
-      flex: 2;
-    }
-
-    .stamp-item .stamp-cost {
-      flex: 1.5;
-    }
-
-    .btn-delete {
-      background: #ef4444;
-      color: white;
-      border: none;
-      padding: 8px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    .btn-add {
-      background: #3b82f6;
-      color: white;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.9rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    /* Escala de precios UI */
-    .tier-badge {
-      display: inline-block;
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: #e0e7ff;
-      color: var(--primary);
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-
-    .tier-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-      font-size: 0.85rem;
-    }
-
-    .tier-table th, .tier-table td {
-      border: 1px solid var(--border-color);
-      padding: 8px 10px;
-      text-align: center;
-    }
-
-    .tier-table th {
-      background: #f8fafc;
-    }
-
-    .tier-table tr.active-tier {
-      background: #dcfce7;
-      font-weight: bold;
-    }
-
-    /* Resultados */
-    .results-card {
-      background: #1e293b;
-      color: white;
-    }
-
-    .results-card .card-title {
-      color: white;
-    }
-
-    .results-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 16px;
-      margin-top: 12px;
-    }
-
-    .result-box {
-      background: rgba(255, 255, 255, 0.07);
-      padding: 14px;
-      border-radius: 8px;
-    }
-
-    .result-box .label {
-      font-size: 0.8rem;
-      color: #94a3b8;
-      margin-bottom: 4px;
-    }
-
-    .result-box .value {
-      font-size: 1.3rem;
-      font-weight: 700;
-      color: #38bdf8;
-    }
-
-    .result-box .value.highlight {
-      color: #4ade80;
-    }
-
-    .btn-copy {
-      width: 100%;
-      background: var(--accent-green);
-      color: white;
-      border: none;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 16px;
-      transition: background 0.2s;
-    }
-
-    .btn-copy:hover {
-      background: #059669;
-    }
-
-    @media (max-width: 600px) {
-      .stamp-item {
-        flex-direction: column;
-        align-items: stretch;
-      }
+    @media print {
+      body * { visibility: hidden; }
+      #presupuesto-preview, #presupuesto-preview * { visibility: visible; }
+      #presupuesto-preview { position: absolute; left: 0; top: 0; width: 100%; }
     }
   </style>
 </head>
@@ -296,191 +70,123 @@
 
   <div class="container">
     <header>
-      <h1>Calculadora de Costos & Cotizador</h1>
-      <p>Gestioná pedidos personalizados y stock de prendas locales</p>
+      <h1>Calculadora & Presupuestos</h1>
+      <p>Cotizador de Prendas Personalizadas y Stock Local</p>
     </header>
 
-    <!-- Pestañas -->
     <div class="tabs-nav">
       <button class="tab-btn active" onclick="switchTab('personalizado')">🎨 Pedido Personalizado</button>
-      <button class="tab-btn" onclick="switchTab('local')">🏷️ Stock Local (Propio)</button>
+      <button class="tab-btn" onclick="switchTab('local')">🏷️ Stock Local</button>
     </div>
 
-    <!-- PESTAÑA 1: PEDIDO PERSONALIZADO -->
+    <!-- PESTAÑA PERSONALIZADO -->
     <div id="tab-personalizado" class="tab-content active">
       
-      <!-- Detalle General -->
       <div class="card">
-        <div class="card-title">1. Datos del Pedido</div>
+        <div class="card-title">1. Datos del Cliente y Prenda</div>
         <div class="form-grid">
           <div class="form-group">
-            <label for="p-nombre">Producto / Prenda Base</label>
-            <input type="text" id="p-nombre" value="Remera Algodón 100%" placeholder="Ej. Remera Over, Hoodie, etc.">
+            <label for="p-cliente">Nombre del Cliente</label>
+            <input type="text" id="p-cliente" value="Cliente Ejemplo" oninput="calcularPersonalizado()">
           </div>
           <div class="form-group">
-            <label for="p-cantidad">Cantidad Solicitada (Unidades)</label>
-            <input type="number" id="p-cantidad" value="10" min="1" oninput="calcularPersonalizado()">
+            <label for="p-nombre">Detalle Prenda / Talle</label>
+            <input type="text" id="p-nombre" value="Buzo negro cuello base, talle XXL" oninput="calcularPersonalizado()">
           </div>
           <div class="form-group">
-            <label for="p-costo-base">Costo Prenda Lisa Unitaria ($)</label>
-            <input type="number" id="p-costo-base" value="3500" min="0" oninput="calcularPersonalizado()">
+            <label for="p-tela">Tipo de Tela</label>
+            <input type="text" id="p-tela" value="Algodón con friza invisible" oninput="calcularPersonalizado()">
+          </div>
+          <div class="form-group">
+            <label for="p-costo-base">Costo Prenda Lisa Base ($)</label>
+            <input type="number" id="p-costo-base" value="8000" oninput="calcularPersonalizado()">
           </div>
         </div>
       </div>
 
-      <!-- Estampas Múltiples -->
+      <!-- ESTAMPAS CON MEDIDAS -->
       <div class="card">
         <div class="card-title">
           <span>2. Estampas del Pedido</span>
-          <span class="tier-badge" id="badge-cant-estampas">1 estampa</span>
         </div>
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
-          Agregá las ubicaciones requeridas para esta prenda (ej: Frente, Espalda, Manga):
-        </p>
-        
-        <div id="estampas-list">
-          <!-- Item dinámico generado por JS -->
-        </div>
-
-        <button class="btn-add" onclick="agregarEstampa()">+ Agregar otra estampa</button>
+        <div id="estampas-list"></div>
+        <button class="btn-add" onclick="agregarEstampa()">+ Agregar estampa</button>
       </div>
 
-      <!-- Escala de Precios / Margen por Cantidad -->
+      <!-- MARGENES POR CANTIDAD -->
       <div class="card">
-        <div class="card-title">3. Escala de Ganancia por Cantidad</div>
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">
-          Configurá el porcentaje de margen según el rango de unidades solicitadas:
-        </p>
-
-        <table class="tier-table">
-          <thead>
-            <tr>
-              <th>Rango Unidades</th>
-              <th>Margen de Ganancia (%)</th>
-              <th>Estado</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr id="tier-row-1">
-              <td>1 a 5 hs / unid.</td>
-              <td><input type="number" id="margen-r1" value="100" style="width: 70px; text-align: center;" oninput="calcularPersonalizado()">%</td>
-              <td id="status-r1">-</td>
-            </tr>
-            <tr id="tier-row-2">
-              <td>6 a 10 unid.</td>
-              <td><input type="number" id="margen-r2" value="80" style="width: 70px; text-align: center;" oninput="calcularPersonalizado()">%</td>
-              <td id="status-r2">-</td>
-            </tr>
-            <tr id="tier-row-3">
-              <td>11 a 20 unid.</td>
-              <td><input type="number" id="margen-r3" value="65" style="width: 70px; text-align: center;" oninput="calcularPersonalizado()">%</td>
-              <td id="status-r3">-</td>
-            </tr>
-            <tr id="tier-row-4">
-              <td>Más de 20 unid.</td>
-              <td><input type="number" id="margen-r4" value="50" style="width: 70px; text-align: center;" oninput="calcularPersonalizado()">%</td>
-              <td id="status-r4">-</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="card-title">3. Escalas de Margen (%)</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Escala 1 a 5 unid. (%)</label>
+            <input type="number" id="m-5" value="100" oninput="calcularPersonalizado()">
+          </div>
+          <div class="form-group">
+            <label>Escala 6 a 15 unid. (%)</label>
+            <input type="number" id="m-15" value="80" oninput="calcularPersonalizado()">
+          </div>
+          <div class="form-group">
+            <label>Escala +20 unid. (%)</label>
+            <input type="number" id="m-20" value="60" oninput="calcularPersonalizado()">
+          </div>
+        </div>
       </div>
 
-      <!-- Cotización Final Personalizado -->
+      <!-- RESUMEN PRECIOS -->
       <div class="card results-card">
-        <div class="card-title">Resumen de Cotización</div>
+        <div class="card-title">Cotizaciones por Volumen</div>
         <div class="results-grid">
           <div class="result-box">
-            <div class="label">Costo Total Estampas / u.</div>
-            <div class="value" id="res-costo-estampas">$0</div>
+            <div class="label">Precio x 5 Unid.</div>
+            <div class="value highlight" id="res-x5">$0 /u</div>
+            <div class="label" id="res-tot-x5">Total: $0</div>
           </div>
           <div class="result-box">
-            <div class="label">Costo Producción Unitario</div>
-            <div class="value" id="res-costo-unitario">$0</div>
+            <div class="label">Precio x 15 Unid.</div>
+            <div class="value highlight" id="res-x15">$0 /u</div>
+            <div class="label" id="res-tot-x15">Total: $0</div>
           </div>
           <div class="result-box">
-            <div class="label">Precio Venta Unitario</div>
-            <div class="value highlight" id="res-precio-unitario">$0</div>
-          </div>
-          <div class="result-box">
-            <div class="label">TOTAL PRESUPUESTO</div>
-            <div class="value highlight" id="res-total-presupuesto">$0</div>
+            <div class="label">Precio x 20 Unid.</div>
+            <div class="value highlight" id="res-x20">$0 /u</div>
+            <div class="label" id="res-tot-x20">Total: $0</div>
           </div>
         </div>
 
-        <button class="btn-copy" onclick="copiarCotizacion()">📋 Copiar Cotización para WhatsApp</button>
+        <button class="btn-action" onclick="copiarPresupuestoWS()">📋 Copiar Presupuesto para WhatsApp</button>
+        <button class="btn-action btn-secondary" onclick="window.print()">🖨️ Imprimir / Guardar en PDF</button>
+      </div>
+
+      <!-- VISTA PREVIA PRESUPUESTO FORMAL -->
+      <div class="card" id="presupuesto-preview">
+        <div class="card-title">📄 Vista Previa del Presupuesto</div>
+        <div id="texto-presupuesto" style="white-space: pre-wrap; font-family: monospace; background: #f8fafc; padding: 15px; border-radius: 8px; font-size: 0.9rem; border: 1px solid #cbd5e1;">
+        </div>
       </div>
 
     </div>
 
-    <!-- PESTAÑA 2: STOCK LOCAL -->
+    <!-- PESTAÑA STOCK LOCAL -->
     <div id="tab-local" class="tab-content">
       <div class="card">
-        <div class="card-title">Cálculo de Prenda para Stock Local</div>
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="l-nombre">Nombre del Diseño / Prenda</label>
-            <input type="text" id="l-nombre" value="Remera Diseño Pris" placeholder="Ej. Remera Estampa Oso">
-          </div>
-          <div class="form-group">
-            <label for="l-stock">Stock Inicial (Unidades)</label>
-            <input type="number" id="l-stock" value="15" min="0" oninput="calcularLocal()">
-          </div>
-          <div class="form-group">
-            <label for="l-costo-prenda">Costo Prenda Base ($)</label>
-            <input type="number" id="l-costo-prenda" value="3500" min="0" oninput="calcularLocal()">
-          </div>
-          <div class="form-group">
-            <label for="l-costo-estampa">Costo Estampa ($)</label>
-            <input type="number" id="l-costo-estampa" value="1500" min="0" oninput="calcularLocal()">
-          </div>
-          <div class="form-group">
-            <label for="l-otros-costos">Otros (Bolsa, Etiqueta, etc.) ($)</label>
-            <input type="number" id="l-otros-costos" value="300" min="0" oninput="calcularLocal()">
-          </div>
-          <div class="form-group">
-            <label for="l-margen">% Margen de Ganancia Deseado</label>
-            <input type="number" id="l-margen" value="100" min="0" oninput="calcularLocal()">
-          </div>
-        </div>
-      </div>
-
-      <!-- Resultados Local -->
-      <div class="card results-card">
-        <div class="card-title">Balance de Stock Local</div>
-        <div class="results-grid">
-          <div class="result-box">
-            <div class="label">Costo por Unidad</div>
-            <div class="value" id="l-res-costo-unitario">$0</div>
-          </div>
-          <div class="result-box">
-            <div class="label">Precio Sugerido Venta</div>
-            <div class="value highlight" id="l-res-precio-venta">$0</div>
-          </div>
-          <div class="result-box">
-            <div class="label">Ganancia por Unidad</div>
-            <div class="value" style="color: #38bdf8;" id="l-res-ganancia-unid">$0</div>
-          </div>
-          <div class="result-box">
-            <div class="label">Valor Total del Stock (Costo)</div>
-            <div class="value" id="l-res-total-inversion">$0</div>
-          </div>
-        </div>
+        <div class="card-title">Cálculo Stock Local</div>
+        <p>Utilizá este módulo para calcular los costos de prendas en stock propio.</p>
       </div>
     </div>
 
   </div>
 
   <script>
-    // --- ESTADO DE ESTAMPAS ---
     let estampas = [
-      { ubicacion: 'Frente', costo: 1500 }
+      { ubicacion: 'Frontal', medidas: '9 x 5 cm', costo: 1500 },
+      { ubicacion: 'Manga', medidas: '9 x 5 cm', costo: 1000 },
+      { ubicacion: 'Espalda', medidas: '35 x 20 cm', costo: 3500 }
     ];
 
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-
-      if (tabName === 'personalizado') {
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      if(tab === 'personalizado') {
         document.querySelectorAll('.tab-btn')[0].classList.add('active');
         document.getElementById('tab-personalizado').classList.add('active');
       } else {
@@ -489,143 +195,104 @@
       }
     }
 
-    // --- RENDER ESTAMPAS DINÁMICAS ---
     function renderEstampas() {
       const container = document.getElementById('estampas-list');
       container.innerHTML = '';
-
-      estampas.forEach((estampa, index) => {
+      estampas.forEach((est, idx) => {
         const div = document.createElement('div');
         div.className = 'stamp-item';
         div.innerHTML = `
-          <input type="text" class="stamp-loc" placeholder="Ubicación (ej: Frente, Espalda, Manga)" value="${estampa.ubicacion}" oninput="actualizarEstampa(${index}, 'ubicacion', this.value)">
-          <input type="number" class="stamp-cost" placeholder="Costo $" value="${estampa.costo}" min="0" oninput="actualizarEstampa(${index}, 'costo', this.value)">
-          ${estampas.length > 1 ? `<button class="btn-delete" onclick="eliminarEstampa(${index})">✕</button>` : ''}
+          <input type="text" style="flex:2;" placeholder="Ubicación" value="${est.ubicacion}" oninput="actualizarEstampa(${idx}, 'ubicacion', this.value)">
+          <input type="text" style="flex:2;" placeholder="Medidas (ej: 9x5 cm)" value="${est.medidas}" oninput="actualizarEstampa(${idx}, 'medidas', this.value)">
+          <input type="number" style="flex:1;" placeholder="Costo $" value="${est.costo}" oninput="actualizarEstampa(${idx}, 'costo', this.value)">
+          ${estampas.length > 1 ? `<button class="btn-delete" onclick="eliminarEstampa(${idx})">✕</button>` : ''}
         `;
         container.appendChild(div);
       });
-
-      document.getElementById('badge-cant-estampas').textContent = `${estampas.length} estampa${estampas.length > 1 ? 's' : ''}`;
       calcularPersonalizado();
     }
 
     function agregarEstampa() {
-      estampas.push({ ubicacion: 'Nueva estampa', costo: 1000 });
+      estampas.push({ ubicacion: 'Nueva Estampa', medidas: '10 x 10 cm', costo: 1500 });
       renderEstampas();
     }
 
-    function eliminarEstampa(index) {
-      estampas.splice(index, 1);
+    function eliminarEstampa(idx) {
+      estampas.splice(idx, 1);
       renderEstampas();
     }
 
-    function actualizarEstampa(index, campo, valor) {
-      if (campo === 'costo') {
-        estampas[index].costo = parseFloat(valor) || 0;
-      } else {
-        estampas[index].ubicacion = valor;
-      }
+    function actualizarEstampa(idx, campo, valor) {
+      if(campo === 'costo') estampas[idx].costo = parseFloat(valor) || 0;
+      else estampas[idx][campo] = valor;
       calcularPersonalizado();
     }
 
-    // --- CÁLCULO PERSONALIZADO ---
     function calcularPersonalizado() {
-      const cantidad = parseInt(document.getElementById('p-cantidad').value) || 1;
+      const cliente = document.getElementById('p-cliente').value;
+      const prenda = document.getElementById('p-nombre').value;
+      const tela = document.getElementById('p-tela').value;
       const costoBase = parseFloat(document.getElementById('p-costo-base').value) || 0;
 
-      // Suma total de estampas
-      const costoTotalEstampas = estampas.reduce((sum, est) => sum + (parseFloat(est.costo) || 0), 0);
+      const costoEstampas = estampas.reduce((s, e) => s + (parseFloat(e.costo) || 0), 0);
+      const costoTotalUnitario = costoBase + costoEstampas;
 
-      // Costo total unitario de producción
-      const costoUnitarioTotal = costoBase + costoTotalEstampas;
+      const m5 = parseFloat(document.getElementById('m-5').value) || 0;
+      const m15 = parseFloat(document.getElementById('m-15').value) || 0;
+      const m20 = parseFloat(document.getElementById('m-20').value) || 0;
 
-      // Determinar rango y margen aplicado
-      let margenAplicado = 100;
-      let activeTier = 1;
+      const px5 = costoTotalUnitario * (1 + m5/100);
+      const px15 = costoTotalUnitario * (1 + m15/100);
+      const px20 = costoTotalUnitario * (1 + m20/100);
 
-      const m1 = parseFloat(document.getElementById('margen-r1').value) || 0;
-      const m2 = parseFloat(document.getElementById('margen-r2').value) || 0;
-      const m3 = parseFloat(document.getElementById('margen-r3').value) || 0;
-      const m4 = parseFloat(document.getElementById('margen-r4').value) || 0;
+      const tot5 = px5 * 5;
+      const tot15 = px15 * 15;
+      const tot20 = px20 * 20;
 
-      // Limpiar estados de filas
-      for (let i = 1; i <= 4; i++) {
-        document.getElementById(`tier-row-${i}`).classList.remove('active-tier');
-        document.getElementById(`status-r${i}`).textContent = '-';
-      }
+      document.getElementById('res-x5').textContent = `$${Math.round(px5).toLocaleString('es-AR')}`;
+      document.getElementById('res-tot-x5').textContent = `Total: $${Math.round(tot5).toLocaleString('es-AR')}`;
 
-      if (cantidad <= 5) {
-        margenAplicado = m1;
-        activeTier = 1;
-      } else if (cantidad <= 10) {
-        margenAplicado = m2;
-        activeTier = 2;
-      } else if (cantidad <= 20) {
-        margenAplicado = m3;
-        activeTier = 3;
-      } else {
-        margenAplicado = m4;
-        activeTier = 4;
-      }
+      document.getElementById('res-x15').textContent = `$${Math.round(px15).toLocaleString('es-AR')}`;
+      document.getElementById('res-tot-x15').textContent = `Total: $${Math.round(tot15).toLocaleString('es-AR')}`;
 
-      document.getElementById(`tier-row-${activeTier}`).classList.add('active-tier');
-      document.getElementById(`status-r${activeTier}`).textContent = '✓ Aplicado';
+      document.getElementById('res-x20').textContent = `$${Math.round(px20).toLocaleString('es-AR')}`;
+      document.getElementById('res-tot-x20').textContent = `Total: $${Math.round(tot20).toLocaleString('es-AR')}`;
 
-      // Precio final unitario y total
-      const precioUnitarioVenta = costoUnitarioTotal * (1 + (margenAplicado / 100));
-      const totalPresupuesto = precioUnitarioVenta * cantidad;
+      // Armar texto de presupuesto
+      let detalleEstampasTxt = estampas.map(e => `* Estampa ${e.ubicacion.toLowerCase()} de aproximadamente ${e.medidas}.`).join('\n');
+      let sena5 = tot5 / 2;
 
-      // Formatear
-      document.getElementById('res-costo-estampas').textContent = `$${costoTotalEstampas.toLocaleString('es-AR')}`;
-      document.getElementById('res-costo-unitario').textContent = `$${costoUnitarioTotal.toLocaleString('es-AR')}`;
-      document.getElementById('res-precio-unitario').textContent = `$${Math.round(precioUnitarioVenta).toLocaleString('es-AR')}`;
-      document.getElementById('res-total-presupuesto').textContent = `$${Math.round(totalPresupuesto).toLocaleString('es-AR')}`;
+      const textoFinal = `Presupuesto para: ${cliente}\n\n` +
+        `* 1 ${prenda}.\n` +
+        `* Tela: ${tela}.\n` +
+        `${detalleEstampasTxt}\n\n` +
+        `Valor total del pedido:\n` +
+        `• Opción x 5 unid: $${Math.round(tot5).toLocaleString('es-AR')} ($${Math.round(px5).toLocaleString('es-AR')}/u)\n` +
+        `• Opción x 15 unid: $${Math.round(tot15).toLocaleString('es-AR')} ($${Math.round(px15).toLocaleString('es-AR')}/u)\n` +
+        `• Opción x 20 unid: $${Math.round(tot20).toLocaleString('es-AR')} ($${Math.round(px20).toLocaleString('es-AR')}/u)\n\n` +
+        `Forma de pago:\n` +
+        `* Se solicita una seña del 50% ($${Math.round(sena5).toLocaleString('es-AR')}) para confirmar el pedido.\n` +
+        `* El saldo restante deberá abonarse al momento de la entrega.\n\n` +
+        `Datos para la seña:\n` +
+        `Alias: 10.16.cba\n` +
+        `Banco: Brubank\n` +
+        `Titular: Barrionuevo Débora\n\n` +
+        `Plazo de entrega:\n` +
+        `* 7 días hábiles a partir de la acreditación de la seña.\n\n` +
+        `Una vez realizada la transferencia, por favor enviame el comprobante para comenzar con la producción.\n\n` +
+        `¡Muchas gracias!`;
+
+      document.getElementById('texto-presupuesto').textContent = textoFinal;
     }
 
-    // --- CÁLCULO STOCK LOCAL ---
-    function calcularLocal() {
-      const stock = parseInt(document.getElementById('l-stock').value) || 0;
-      const costoPrenda = parseFloat(document.getElementById('l-costo-prenda').value) || 0;
-      const costoEstampa = parseFloat(document.getElementById('l-costo-estampa').value) || 0;
-      const otrosCostos = parseFloat(document.getElementById('l-otros-costos').value) || 0;
-      const margen = parseFloat(document.getElementById('l-margen').value) || 0;
-
-      const costoUnitario = costoPrenda + costoEstampa + otrosCostos;
-      const precioVenta = costoUnitario * (1 + (margen / 100));
-      const gananciaUnid = precioVenta - costoUnitario;
-      const totalInversion = costoUnitario * stock;
-
-      document.getElementById('l-res-costo-unitario').textContent = `$${costoUnitario.toLocaleString('es-AR')}`;
-      document.getElementById('l-res-precio-venta').textContent = `$${Math.round(precioVenta).toLocaleString('es-AR')}`;
-      document.getElementById('l-res-ganancia-unid').textContent = `$${Math.round(gananciaUnid).toLocaleString('es-AR')}`;
-      document.getElementById('l-res-total-inversion').textContent = `$${totalInversion.toLocaleString('es-AR')}`;
-    }
-
-    // --- COPIAR RESUMEN A PORTAPAPELES ---
-    function copiarCotizacion() {
-      const nombre = document.getElementById('p-nombre').value || 'Prenda Personalizada';
-      const cantidad = document.getElementById('p-cantidad').value;
-      const precioUnitario = document.getElementById('res-precio-unitario').textContent;
-      const total = document.getElementById('res-total-presupuesto').textContent;
-
-      let detalleEstampas = estampas.map(e => `• ${e.ubicacion}`).join('\n');
-
-      const texto = `📌 *COTIZACIÓN DE PEDIDO* 📌\n\n` +
-        `👕 *Producto:* ${nombre}\n` +
-        `📦 *Cantidad:* ${cantidad} unidades\n` +
-        `🎨 *Estampas incluidas:*\n${detalleEstampas}\n\n` +
-        `💰 *Precio por unidad:* ${precioUnitario}\n` +
-        `💵 *TOTAL ESTIMADO:* ${total}\n\n` +
-        `Validez de la cotización: 7 días. ¡Cualquier consulta quedo a disposición!`;
-
+    function copiarPresupuestoWS() {
+      const texto = document.getElementById('texto-presupuesto').textContent;
       navigator.clipboard.writeText(texto).then(() => {
-        alert('¡Cotización copiada al portapapeles! Ya podés pegarla en WhatsApp.');
+        alert('¡Presupuesto copiado al portapapeles! Listo para enviar por WhatsApp.');
       });
     }
 
-    // Inicializar
     renderEstampas();
-    calcularLocal();
   </script>
 </body>
 </html>
