@@ -76,7 +76,7 @@
     .btn-add { background: #2563eb; color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-family: 'Poppins', sans-serif; margin-top: 8px; }
     .btn-delete { background: #ef4444; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-family: 'Poppins', sans-serif; font-weight: 600; }
 
-    /* TARJETA DE PRECIOS AL CLIENTE (ESTILO MODERNO) */
+    /* TARJETA DE PRECIOS AL CLIENTE */
     .results-card { background: #1e293b; color: white; border: none; }
     .results-card .card-title { color: white; font-size: 1.2rem; }
     .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 16px; }
@@ -126,9 +126,9 @@
 
   <div class="container">
 
-    <!-- SECCIÓN DE ENTRADA PRIVADA -->
+    <!-- SECCIÓN 1: DATOS DEL CLIENTE, PRENDA Y ENVÍO DESDE BSAS -->
     <div class="card no-print">
-      <div class="card-title">1. Datos del Cliente y Prenda</div>
+      <div class="card-title">1. Datos del Cliente, Prenda y Envío</div>
       <div class="form-grid">
         <div class="form-group">
           <label>Nombre del Cliente</label>
@@ -146,10 +146,18 @@
           <label>Costo Prenda Lisa Base ($)</label>
           <input type="number" id="p-costo-base" value="8000" oninput="calcular()">
         </div>
+        <div class="form-group">
+          <label>Costo Encomienda/Busto ($)</label>
+          <input type="number" id="p-costo-envio" value="15000" oninput="calcular()">
+        </div>
+        <div class="form-group">
+          <label>Prendas por Bulto</label>
+          <input type="number" id="p-cant-envio" value="25" oninput="calcular()">
+        </div>
       </div>
     </div>
 
-    <!-- ESTAMPAS PRIVADAS CON VALOR DE PLANCHA Y MEDIDAS AUTOMÁTICAS -->
+    <!-- SECCIÓN 2: CONFIGURACIÓN DE ESTAMPAS Y PLANCHA -->
     <div class="card no-print">
       <div class="card-title">2. Configuración de Estampas y Plancha (58 cm de ancho)</div>
       
@@ -164,7 +172,7 @@
       <button class="btn-add" onclick="agregarEstampa()">+ Agregar estampa</button>
     </div>
 
-    <!-- MARGENES PRIVADOS -->
+    <!-- SECCIÓN 3: MARGENES DE GANANCIA -->
     <div class="card no-print">
       <div class="card-title">3. Márgenes de Ganancia (%)</div>
       <div class="form-grid">
@@ -337,8 +345,14 @@
       const tela = document.getElementById('p-tela').value;
       const costoBase = parseFloat(document.getElementById('p-costo-base').value) || 0;
 
+      // CÁLCULO DE ENVÍO UNITARIO
+      const costoTotalEnvio = parseFloat(document.getElementById('p-costo-envio').value) || 0;
+      const cantPrendasEnvio = parseFloat(document.getElementById('p-cant-envio').value) || 1;
+      const costoEnvioUnitario = costoTotalEnvio / (cantPrendasEnvio > 0 ? cantPrendasEnvio : 1);
+
+      // COSTO TOTAL BASE DE FABRICACIÓN (Prenda + Envío + Estampas)
       const costoEstampas = estampas.reduce((s, e) => s + calcularCostoEstampa(e.ancho, e.alto), 0);
-      const costoTotalUnitario = costoBase + costoEstampas;
+      const costoTotalUnitario = costoBase + costoEnvioUnitario + costoEstampas;
 
       const m5 = parseFloat(document.getElementById('m-5').value) || 0;
       const m15 = parseFloat(document.getElementById('m-15').value) || 0;
