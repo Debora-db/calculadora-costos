@@ -25,7 +25,7 @@
       box-sizing: border-box; 
       margin: 0; 
       padding: 0; 
-      font-family: 'Poppins', sans-serif; /* APLICADO A TODO EL PROYECTO */
+      font-family: 'Poppins', sans-serif;
     }
     
     body { 
@@ -44,13 +44,37 @@
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
     .form-group { display: flex; flex-direction: column; gap: 6px; }
     .form-group label { font-size: 0.85rem; font-weight: 600; }
-    .form-group input { padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.95rem; font-family: 'Poppins', sans-serif; }
+    .form-group input, .form-group select { padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.95rem; font-family: 'Poppins', sans-serif; }
 
-    .stamp-item { display: flex; gap: 10px; background: #f1f5f9; padding: 10px; border-radius: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-    .stamp-item input { padding: 8px; border: 1px solid var(--border-color); border-radius: 6px; font-family: 'Poppins', sans-serif; }
+    /* ESTILO REDISEÑADO PARA FILAS DE ESTAMPAS */
+    .stamp-item { 
+      display: grid; 
+      grid-template-columns: 2fr 1fr 1fr 1.2fr auto; 
+      gap: 10px; 
+      background: #f1f5f9; 
+      padding: 12px; 
+      border-radius: 8px; 
+      margin-bottom: 10px; 
+      align-items: center; 
+    }
+    .stamp-item input, .stamp-item select { 
+      padding: 8px; 
+      border: 1px solid var(--border-color); 
+      border-radius: 6px; 
+      font-family: 'Poppins', sans-serif; 
+      font-size: 0.9rem;
+      width: 100%;
+    }
+    .cost-preview { 
+      font-weight: 700; 
+      color: #059669; 
+      font-size: 0.95rem; 
+      text-align: right; 
+      padding-right: 5px;
+    }
 
-    .btn-add { background: #2563eb; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-family: 'Poppins', sans-serif; }
-    .btn-delete { background: #ef4444; color: white; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-family: 'Poppins', sans-serif; }
+    .btn-add { background: #2563eb; color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-family: 'Poppins', sans-serif; margin-top: 8px; }
+    .btn-delete { background: #ef4444; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-family: 'Poppins', sans-serif; font-weight: 600; }
 
     /* TARJETA DE PRECIOS AL CLIENTE (ESTILO MODERNO) */
     .results-card { background: #1e293b; color: white; border: none; }
@@ -64,7 +88,7 @@
     .btn-action { width: 100%; background: #10b981; color: white; border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 10px; font-family: 'Poppins', sans-serif; }
     .btn-print { background: #0284c7; }
 
-    /* ESTILO DOCUMENTO PRESUPUESTO ESTILO "DECLARANDO" CON POPPINS */
+    /* ESTILO DOCUMENTO PRESUPUESTO */
     #presupuesto-documento { background: white; padding: 40px; border-radius: 8px; border: 1px solid var(--border-color); margin-top: 20px; color: #1e293b; font-family: 'Poppins', sans-serif; }
     
     .doc-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; }
@@ -84,7 +108,13 @@
     .doc-comments { background: #f8fafc; border-left: 4px solid #2563eb; padding: 16px; border-radius: 4px; font-size: 13px; line-height: 1.6; color: #334155; font-weight: 400; }
     .doc-comments strong { color: #1e293b; font-weight: 600; }
 
-    /* AJUSTES EXCLUSIVOS DE IMPRESIÓN / GUARDAR EN PDF */
+    @media (max-width: 640px) {
+      .stamp-item { grid-template-columns: 1fr 1fr; }
+      .stamp-item select, .stamp-item input { width: 100%; }
+      .cost-preview { text-align: left; grid-column: span 2; }
+    }
+
+    /* AJUSTES DE IMPRESIÓN */
     @media print {
       body { background: white; padding: 0; }
       .no-print { display: none !important; }
@@ -119,9 +149,17 @@
       </div>
     </div>
 
-    <!-- ESTAMPAS PRIVADAS -->
+    <!-- ESTAMPAS PRIVADAS CON VALOR DE PLANCHA Y MEDIDAS AUTOMÁTICAS -->
     <div class="card no-print">
-      <div class="card-title">2. Estampas y Costos de Producción</div>
+      <div class="card-title">2. Configuración de Estampas y Plancha (58 cm de ancho)</div>
+      
+      <div class="form-grid" style="margin-bottom: 20px;">
+        <div class="form-group">
+          <label style="color: #2563eb;">Precio Plancha por Metro ($)</label>
+          <input type="number" id="p-precio-plancha" value="9200" oninput="renderEstampas()">
+        </div>
+      </div>
+
       <div id="estampas-list"></div>
       <button class="btn-add" onclick="agregarEstampa()">+ Agregar estampa</button>
     </div>
@@ -145,24 +183,24 @@
       </div>
     </div>
 
-    <!-- RESUMEN VISUAL DE VENTAS (SOLO MUESTRA PRECIOS AL CLIENTE) -->
+    <!-- RESUMEN VISUAL DE VENTAS -->
     <div class="card results-card no-print">
       <div class="card-title">Cotizaciones por Volumen</div>
       <div class="results-grid">
         <div class="result-box">
           <div class="label">Precio x 5 Unid.</div>
-          <div class="value" id="res-x5">$28.000</div>
-          <div class="sub" id="res-tot-x5">Total: $140.000</div>
+          <div class="value" id="res-x5">$0</div>
+          <div class="sub" id="res-tot-x5">Total: $0</div>
         </div>
         <div class="result-box">
           <div class="label">Precio x 15 Unid.</div>
-          <div class="value" id="res-x15">$25.200</div>
-          <div class="sub" id="res-tot-x15">Total: $378.000</div>
+          <div class="value" id="res-x15">$0</div>
+          <div class="sub" id="res-tot-x15">Total: $0</div>
         </div>
         <div class="result-box">
           <div class="label">Precio x 20 Unid.</div>
-          <div class="value" id="res-x20">$22.400</div>
-          <div class="sub" id="res-tot-x20">Total: $448.000</div>
+          <div class="value" id="res-x20">$0</div>
+          <div class="sub" id="res-tot-x20">Total: $0</div>
         </div>
       </div>
 
@@ -170,21 +208,18 @@
       <button class="btn-action btn-print" onclick="window.print()">🖨️ Imprimir / Guardar en PDF</button>
     </div>
 
-    <!-- VISTA PREVIA DEL DOCUMENTO FORMAL CON LOGO Y ESTILO "DECLARANDO" EN POPPINS -->
+    <!-- VISTA PREVIA DEL DOCUMENTO FORMAL -->
     <div id="presupuesto-documento">
-      
-      <!-- ENCABEZADO CON LOGO "10.16" -->
       <div class="doc-header">
         <div class="doc-logo">10.16</div>
         <div class="doc-title-box">
           <h2>Presupuesto</h2>
-          <p><strong>Fecha:</strong> <span id="doc-fecha">30/07/2026</span></p>
+          <p><strong>Fecha:</strong> <span id="doc-fecha"></span></p>
           <p><strong>N° Presupuesto:</strong> 2026-0001</p>
           <p><strong>Validez:</strong> 7 días hábiles</p>
         </div>
       </div>
 
-      <!-- DATOS DE CONTACTO (DOS COLUMNAS) -->
       <div class="doc-columns">
         <div>
           <div class="doc-col-title">Cliente</div>
@@ -204,7 +239,6 @@
         </div>
       </div>
 
-      <!-- TABLA DE PRECIOS Y ESCALAS -->
       <table class="doc-table">
         <thead>
           <tr>
@@ -215,11 +249,9 @@
           </tr>
         </thead>
         <tbody id="doc-table-body">
-          <!-- Se genera dinámicamente -->
         </tbody>
       </table>
 
-      <!-- COMENTARIOS Y CONDICIONES DE PAGO -->
       <div class="doc-comments">
         <div style="font-weight: 700; color: #2563eb; margin-bottom: 6px;">Comentarios y Condiciones de Pago:</div>
         • <strong>Forma de pago:</strong> Se solicita una seña del 50% para confirmar el pedido. El saldo restante deberá abonarse al momento de la entrega.<br>
@@ -227,29 +259,53 @@
         • <strong>Plazo de entrega:</strong> 7 días hábiles a partir de la acreditación de la seña.<br>
         • Una vez realizada la transferencia, por favor enviame el comprobante para comenzar con la producción. ¡Muchas gracias!
       </div>
-
     </div>
 
   </div>
 
   <script>
+    // Fecha actual para el documento
+    document.getElementById('doc-fecha').textContent = new Date().toLocaleDateString('es-AR');
+
     let estampas = [
-      { ubicacion: 'Frontal', medidas: '9 x 5 cm', costo: 1500 },
-      { ubicacion: 'Manga', medidas: '9 x 5 cm', costo: 1000 },
-      { ubicacion: 'Espalda', medidas: '35 x 20 cm', costo: 3500 }
+      { ubicacion: 'Adelante', ancho: 9, alto: 5 },
+      { ubicacion: 'Manga', ancho: 9, alto: 5 },
+      { ubicacion: 'Atrás', ancho: 35, alto: 20 }
     ];
+
+    function calcularCostoEstampa(ancho, alto) {
+      const precioPlancha = parseFloat(document.getElementById('p-precio-plancha').value) || 0;
+      // Ancho fijo de plancha = 58 cm, largo metro = 100 cm (5800 cm2)
+      const costoPorCm2 = precioPlancha / (58 * 100);
+      const area = (parseFloat(ancho) || 0) * (parseFloat(alto) || 0);
+      return area * costoPorCm2;
+    }
 
     function renderEstampas() {
       const container = document.getElementById('estampas-list');
       container.innerHTML = '';
+      
       estampas.forEach((est, idx) => {
         const div = document.createElement('div');
         div.className = 'stamp-item';
+        
+        const costoCalculado = calcularCostoEstampa(est.ancho, est.alto);
+
         div.innerHTML = `
-          <input type="text" style="flex:2;" placeholder="Ubicación" value="${est.ubicacion}" oninput="actualizarEstampa(${idx}, 'ubicacion', this.value)">
-          <input type="text" style="flex:2;" placeholder="Medidas" value="${est.medidas}" oninput="actualizarEstampa(${idx}, 'medidas', this.value)">
-          <input type="number" style="flex:1;" placeholder="Costo $" value="${est.costo}" oninput="actualizarEstampa(${idx}, 'costo', this.value)">
-          ${estampas.length > 1 ? `<button class="btn-delete" onclick="eliminarEstampa(${idx})">✕</button>` : ''}
+          <select onchange="actualizarEstampa(${idx}, 'ubicacion', this.value)">
+            <option value="Adelante" ${est.ubicacion === 'Adelante' ? 'selected' : ''}>Adelante / Frontal</option>
+            <option value="Atrás" ${est.ubicacion === 'Atrás' ? 'selected' : ''}>Atrás / Espalda</option>
+            <option value="Manga Izquierda" ${est.ubicacion === 'Manga Izquierda' ? 'selected' : ''}>Manga Izquierda</option>
+            <option value="Manga Derecha" ${est.ubicacion === 'Manga Derecha' ? 'selected' : ''}>Manga Derecha</option>
+            <option value="Manga" ${est.ubicacion === 'Manga' ? 'selected' : ''}>Manga</option>
+            <option value="Bolsillo" ${est.ubicacion === 'Bolsillo' ? 'selected' : ''}>Bolsillo</option>
+            <option value="Cuello" ${est.ubicacion === 'Cuello' ? 'selected' : ''}>Cuello</option>
+            <option value="Otra" ${!['Adelante','Atrás','Manga Izquierda','Manga Derecha','Manga','Bolsillo','Cuello'].includes(est.ubicacion) ? 'selected' : ''}>Otra ubicacion</option>
+          </select>
+          <input type="number" placeholder="Ancho (cm)" value="${est.ancho}" oninput="actualizarEstampa(${idx}, 'ancho', this.value)">
+          <input type="number" placeholder="Alto (cm)" value="${est.alto}" oninput="actualizarEstampa(${idx}, 'alto', this.value)">
+          <div class="cost-preview">$${Math.round(costoCalculado).toLocaleString('es-AR')}</div>
+          ${estampas.length > 1 ? `<button class="btn-delete" onclick="eliminarEstampa(${idx})">✕</button>` : '<div></div>'}
         `;
         container.appendChild(div);
       });
@@ -257,7 +313,7 @@
     }
 
     function agregarEstampa() {
-      estampas.push({ ubicacion: 'Nueva Estampa', medidas: '10 x 10 cm', costo: 1500 });
+      estampas.push({ ubicacion: 'Adelante', ancho: 10, alto: 10 });
       renderEstampas();
     }
 
@@ -267,9 +323,12 @@
     }
 
     function actualizarEstampa(idx, campo, valor) {
-      if(campo === 'costo') estampas[idx].costo = parseFloat(valor) || 0;
-      else estampas[idx][campo] = valor;
-      calcular();
+      if(campo === 'ancho' || campo === 'alto') {
+        estampas[idx][campo] = parseFloat(valor) || 0;
+      } else {
+        estampas[idx][campo] = valor;
+      }
+      renderEstampas();
     }
 
     function calcular() {
@@ -278,7 +337,7 @@
       const tela = document.getElementById('p-tela').value;
       const costoBase = parseFloat(document.getElementById('p-costo-base').value) || 0;
 
-      const costoEstampas = estampas.reduce((s, e) => s + (parseFloat(e.costo) || 0), 0);
+      const costoEstampas = estampas.reduce((s, e) => s + calcularCostoEstampa(e.ancho, e.alto), 0);
       const costoTotalUnitario = costoBase + costoEstampas;
 
       const m5 = parseFloat(document.getElementById('m-5').value) || 0;
@@ -303,10 +362,10 @@
       document.getElementById('res-x20').textContent = `$${Math.round(px20).toLocaleString('es-AR')}`;
       document.getElementById('res-tot-x20').textContent = `Total: $${Math.round(tot20).toLocaleString('es-AR')}`;
 
-      // Actualizar Documento Formal "Declarando"
+      // Actualizar Documento Formal
       document.getElementById('doc-cliente-nombre').textContent = cliente;
 
-      let detalleEstampasHTML = estampas.map(e => `• Estampa ${e.ubicacion.toLowerCase()} (~${e.medidas})`).join('<br>');
+      let detalleEstampasHTML = estampas.map(e => `• Estampa ${e.ubicacion.toLowerCase()} (${e.ancho}x${e.alto} cm)`).join('<br>');
 
       const tbody = document.getElementById('doc-table-body');
       tbody.innerHTML = `
@@ -348,7 +407,7 @@
       const tot20 = document.getElementById('res-tot-x20').textContent.replace('Total: ', '');
       const px20 = document.getElementById('res-x20').textContent;
 
-      let detalleEstampasTxt = estampas.map(e => `* Estampa ${e.ubicacion.toLowerCase()} de aproximadamente ${e.medidas}.`).join('\n');
+      let detalleEstampasTxt = estampas.map(e => `* Estampa ${e.ubicacion.toLowerCase()} de ${e.ancho} x ${e.alto} cm.`).join('\n');
 
       const texto = `Hola ${cliente}, ¡un gusto! Te paso el presupuesto detallado:\n\n` +
         `* 1 ${prenda}.\n` +
