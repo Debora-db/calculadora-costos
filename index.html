@@ -46,6 +46,13 @@
     .form-group label { font-size: 0.85rem; font-weight: 600; }
     .form-group input, .form-group select { padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.95rem; font-family: 'Poppins', sans-serif; }
 
+    /* TARJETA DE COSTO INTERNO PRIVADO */
+    .cost-summary-card { background: #f1f5f9; border: 1px solid #cbd5e1; border-left: 5px solid #0284c7; }
+    .cost-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 10px; }
+    .cost-summary-item { background: white; padding: 10px 14px; border-radius: 6px; border: 1px solid #e2e8f0; }
+    .cost-summary-item .lbl { font-size: 0.78rem; color: #64748b; font-weight: 500; }
+    .cost-summary-item .val { font-size: 1.1rem; font-weight: 700; color: #0f172a; margin-top: 2px; }
+
     /* ESTILO REDISEÑADO PARA FILAS DE ESTAMPAS */
     .stamp-item { 
       display: grid; 
@@ -147,7 +154,7 @@
           <input type="number" id="p-costo-base" value="8000" oninput="calcular()">
         </div>
         <div class="form-group">
-          <label>Costo Encomienda/Busto ($)</label>
+          <label>Costo Encomienda/Bulto ($)</label>
           <input type="number" id="p-costo-envio" value="15000" oninput="calcular()">
         </div>
         <div class="form-group">
@@ -170,6 +177,31 @@
 
       <div id="estampas-list"></div>
       <button class="btn-add" onclick="agregarEstampa()">+ Agregar estampa</button>
+    </div>
+
+    <!-- SECCIÓN DE RESUMEN DE COSTOS INTERNOS (SOLO INTERNO Y PRIVADO) -->
+    <div class="card cost-summary-card no-print">
+      <div class="card-title" style="color: #0284c7; margin-bottom: 4px;">🔒 Resumen de Costo Real Interno por Prenda</div>
+      <p style="font-size: 0.8rem; color: #64748b;">Este cuadro es solo para control interno (no sale en el PDF ni en el mensaje de WhatsApp).</p>
+
+      <div class="cost-summary-grid">
+        <div class="cost-summary-item">
+          <div class="lbl">Costo Base Prenda</div>
+          <div class="val" id="c-int-base">$0</div>
+        </div>
+        <div class="cost-summary-item">
+          <div class="lbl">Envío / Prenda</div>
+          <div class="val" id="c-int-envio">$0</div>
+        </div>
+        <div class="cost-summary-item">
+          <div class="lbl">Total Estampas</div>
+          <div class="val" id="c-int-estampas">$0</div>
+        </div>
+        <div class="cost-summary-item" style="border-color: #0284c7; background: #e0f2fe;">
+          <div class="lbl" style="color: #0369a1; font-weight: 700;">COSTO REAL TOTAL / U</div>
+          <div class="val" id="c-int-total" style="color: #0369a1;">$0</div>
+        </div>
+      </div>
     </div>
 
     <!-- SECCIÓN 3: MARGENES DE GANANCIA -->
@@ -354,6 +386,13 @@
       const costoEstampas = estampas.reduce((s, e) => s + calcularCostoEstampa(e.ancho, e.alto), 0);
       const costoTotalUnitario = costoBase + costoEnvioUnitario + costoEstampas;
 
+      // ACTUALIZAR DESGLOSE PRIVADO DE COSTOS
+      document.getElementById('c-int-base').textContent = `$${Math.round(costoBase).toLocaleString('es-AR')}`;
+      document.getElementById('c-int-envio').textContent = `$${Math.round(costoEnvioUnitario).toLocaleString('es-AR')}`;
+      document.getElementById('c-int-estampas').textContent = `$${Math.round(costoEstampas).toLocaleString('es-AR')}`;
+      document.getElementById('c-int-total').textContent = `$${Math.round(costoTotalUnitario).toLocaleString('es-AR')}`;
+
+      // MARGENES
       const m5 = parseFloat(document.getElementById('m-5').value) || 0;
       const m15 = parseFloat(document.getElementById('m-15').value) || 0;
       const m20 = parseFloat(document.getElementById('m-20').value) || 0;
